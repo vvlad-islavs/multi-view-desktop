@@ -590,8 +590,15 @@ void ApplyAppUserModelIdToWindow(HWND hwnd) {
     return;
   }
 
+  // LB patch: one AppUserModelID per window. Upstream stamps the same app-level
+  // AUMID on every top-level window, so all windows collapse into one taskbar
+  // button. Appending the HWND keeps them as separate buttons.
+  const std::wstring per_window_id =
+      g_app_user_model_id + L".w" +
+      std::to_wstring(reinterpret_cast<uintptr_t>(hwnd));
+
   PROPVARIANT app_id_value;
-  if (SUCCEEDED(InitPropVariantFromString(g_app_user_model_id.c_str(),
+  if (SUCCEEDED(InitPropVariantFromString(per_window_id.c_str(),
                                           &app_id_value))) {
     property_store->SetValue(PKEY_AppUserModel_ID, app_id_value);
     PropVariantClear(&app_id_value);
