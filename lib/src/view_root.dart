@@ -201,8 +201,16 @@ class _MultiViewRootState extends State<_MultiViewRoot> with WidgetsBindingObser
     // if (!Platform.isLinux && !Platform.isWindows) return;
     if (_viewsManagerImpl.allRealWindowIds.isEmpty) return;
 
-    // ignore: invalid_use_of_protected_member
-    SchedulerBinding.instance.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    // After every observer has seen `hidden`. Emitting here hands later
+    // observers `inactive` before `hidden`, and the next `resumed` fails
+    // AppLifecycleListener's transition check.
+    scheduleMicrotask(() {
+      if (!mounted) return;
+      final binding = SchedulerBinding.instance;
+      if (binding.lifecycleState != AppLifecycleState.hidden) return;
+      // ignore: invalid_use_of_protected_member
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    });
   }
 
   // --------------------------------------------------------------------------
