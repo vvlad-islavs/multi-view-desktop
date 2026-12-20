@@ -22,8 +22,12 @@ void MvdWindowsFlushPendingTaskbarMenuSelection();
 // Handles the registered window message for jump list activation.
 bool MvdWindowsHandleTaskbarMenuMessage(UINT message, WPARAM wparam, LPARAM lparam);
 
-// Assigns the same AppUserModelID used by the jump list to a top-level window.
+// Assigns the AppUserModelID used by the jump list to a top-level window.
+// When separate taskbar buttons are enabled, the window handle is appended.
 void MvdWindowsApplyAppUserModelIdToWindow(HWND hwnd);
+
+// Windows taskbar grouping. False keeps every window on the shared app id.
+void MvdWindowsSetSeparateTaskbarButtons(bool separate);
 
 }  // namespace multi_view_desktop
 

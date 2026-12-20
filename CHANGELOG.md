@@ -1,6 +1,7 @@
 ## 2.1.0
 
 - Breaking. Material and Cupertino moved to `material_ui` and `cupertino_ui`. Flutter >=3.47.
+- `MultiAppConfig.windowsParams.separateTaskbarButtons` gives each Windows window its own taskbar button. Default is grouped.
 
 ## 2.0.2
 

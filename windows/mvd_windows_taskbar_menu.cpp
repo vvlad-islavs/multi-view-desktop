@@ -44,6 +44,7 @@ struct TaskbarMenuLinkSpec {
 std::optional<int> g_pending_menu_id;
 std::vector<TaskbarMenuLinkSpec> g_pending_jump_list_items;
 bool g_shell_integration_initialized = false;
+bool g_separate_taskbar_buttons = false;
 std::wstring g_app_user_model_id;
 
 UINT TaskbarMenuMessageId() {
@@ -590,9 +591,14 @@ void ApplyAppUserModelIdToWindow(HWND hwnd) {
     return;
   }
 
+  std::wstring app_id = g_app_user_model_id;
+  if (g_separate_taskbar_buttons) {
+    app_id += L".w";
+    app_id += std::to_wstring(reinterpret_cast<uintptr_t>(hwnd));
+  }
+
   PROPVARIANT app_id_value;
-  if (SUCCEEDED(InitPropVariantFromString(g_app_user_model_id.c_str(),
-                                          &app_id_value))) {
+  if (SUCCEEDED(InitPropVariantFromString(app_id.c_str(), &app_id_value))) {
     property_store->SetValue(PKEY_AppUserModel_ID, app_id_value);
     PropVariantClear(&app_id_value);
   }
@@ -709,6 +715,10 @@ bool MvdWindowsHandleTaskbarMenuMessage(UINT message, WPARAM wparam, LPARAM) {
   MultiViewDesktop::Instance().EmitTaskbarMenuItemSelected(
       static_cast<int>(wparam));
   return true;
+}
+
+void MvdWindowsSetSeparateTaskbarButtons(bool separate) {
+  g_separate_taskbar_buttons = separate;
 }
 
 void MvdWindowsApplyAppUserModelIdToWindow(HWND hwnd) {

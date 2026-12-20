@@ -190,6 +190,9 @@ public func mvdReplyTerminate(_ terminate: Int32) {
 @_cdecl("mvd_set_has_taskbar_callback")
 public func mvdSetHasTaskbarCallback(_ v: Int32) { impl().setHasTaskbarCallback(v != 0) }
 
+@_cdecl("mvd_set_separate_taskbar_buttons")
+public func mvdSetSeparateTaskbarButtons(_ separate: Int32) {}
+
 @_cdecl("mvd_is_hide_app_from_taskbar")
 public func mvdIsHideAppFromTaskbar() -> Int32 {
     NSApplication.shared.activationPolicy() == .accessory ? 1 : 0

@@ -620,6 +620,8 @@ class _ViewsManagerImpl implements ViewsManager {
       _ffiBridge.setHasTaskbarCallback(config.macosParams.onTaskbarTap != null);
     } else if (Platform.isLinux) {
       _ffiBridge.setTerminateAfterLastWindowClosed(true);
+    } else if (Platform.isWindows) {
+      _ffiBridge.setSeparateTaskbarButtons(config.windowsParams.separateTaskbarButtons);
     }
   }
 

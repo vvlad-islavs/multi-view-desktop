@@ -1517,6 +1517,7 @@ runMultiApp(
         return allClosed;
       },
     ),
+    windowsParams: const WindowsPlatformParams(separateTaskbarButtons: false),
     globalWindowOptions: WindowOptions(
       size: const Size(1280, 720),
       title: 'My App',
@@ -2306,6 +2307,12 @@ macOS-specific parameters.
 `onTerminate` - async callback on Cmd+Q and Quit from the menu. Return `true` to terminate, `false` to cancel. Default: `null` (quit immediately). Requires `applicationShouldTerminate` in `AppDelegate`.
 
 `onTaskbarTap` - called when the user clicks the dock icon. Requires `applicationShouldHandleReopen` in `AppDelegate`. Default: `null`.
+
+##### windowsParams -> WindowsPlatformParams
+
+Windows-specific parameters.
+
+`separateTaskbarButtons` - when `true`, each top-level window gets its own taskbar button. Default: `false` (windows stay grouped under one application button). The jump list keeps the shared application id.
 
 ##### globalWindowOptions -> WindowOptions
 

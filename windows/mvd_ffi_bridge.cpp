@@ -236,6 +236,20 @@ FLUTTER_PLUGIN_EXPORT void mvd_set_terminate_after_last(int32_t terminate) {
 FLUTTER_PLUGIN_EXPORT void mvd_reply_terminate(int32_t) {}
 FLUTTER_PLUGIN_EXPORT void mvd_set_has_taskbar_callback(int32_t) {}
 
+FLUTTER_PLUGIN_EXPORT void mvd_set_separate_taskbar_buttons(int32_t separate) {
+  multi_view_desktop::MvdWindowsSetSeparateTaskbarButtons(separate != 0);
+  auto& desktop = multi_view_desktop::MultiViewDesktop::Instance();
+  if (desktop.main_host_window_ != nullptr) {
+    multi_view_desktop::MvdWindowsApplyAppUserModelIdToWindow(desktop.main_host_window_);
+  }
+  for (const auto& entry : desktop.windows_) {
+    const HWND hwnd = entry.second->native_window;
+    if (hwnd != nullptr) {
+      multi_view_desktop::MvdWindowsApplyAppUserModelIdToWindow(hwnd);
+    }
+  }
+}
+
 FLUTTER_PLUGIN_EXPORT int32_t mvd_is_hide_app_from_taskbar() {
   auto& impl = multi_view_desktop::MultiViewDesktop::Instance();
   if (impl.windows_.empty()) {

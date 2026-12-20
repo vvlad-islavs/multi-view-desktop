@@ -138,6 +138,7 @@ FLUTTER_PLUGIN_EXPORT void mvd_set_terminate_after_last(int32_t terminate) {
 
 FLUTTER_PLUGIN_EXPORT void mvd_reply_terminate(int32_t) {}
 FLUTTER_PLUGIN_EXPORT void mvd_set_has_taskbar_callback(int32_t) {}
+FLUTTER_PLUGIN_EXPORT void mvd_set_separate_taskbar_buttons(int32_t) {}
 
 FLUTTER_PLUGIN_EXPORT int32_t mvd_is_hide_app_from_taskbar() {
   std::lock_guard<std::mutex> lock(MvdLinuxWindow::registry_mtx);

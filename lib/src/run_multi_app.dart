@@ -48,6 +48,9 @@ class MultiAppConfig {
   /// macOS-specific lifecycle options. See `MacosPlatformParams`.
   final MacosPlatformParams macosParams;
 
+  /// Windows-specific options. See `WindowsPlatformParams`.
+  final WindowsPlatformParams windowsParams;
+
   /// Default `WindowOptions` merged into every new window. Per-window options
   /// passed to `openWindow` override these fields.
   final WindowOptions globalWindowOptions;
@@ -74,6 +77,7 @@ class MultiAppConfig {
   MultiAppConfig._({
     required this.generalParams,
     required this.macosParams,
+    required this.windowsParams,
     WindowOptions? globalWindowOptions,
     WindowOptions? mainWindowOptions,
     DialogOptions? globalDialogOptions,
@@ -89,6 +93,8 @@ class MultiAppConfig {
   ///
   /// `macosParams` controls macOS dock and last-window behavior.
   ///
+  /// `windowsParams` controls the Windows taskbar.
+  ///
   /// `mainWindowOptions` apply to main window.
   ///
   /// `globalWindowOptions` apply to the main window at startup if `mainWindowOptions` is `null`and merge into
@@ -102,6 +108,7 @@ class MultiAppConfig {
   factory MultiAppConfig({
     MultiPlatformParams? generalParams,
     MacosPlatformParams? macosParams,
+    WindowsPlatformParams? windowsParams,
     WindowOptions? mainWindowOptions,
     WindowOptions? globalWindowOptions,
     DialogOptions? globalDialogOptions,
@@ -113,6 +120,7 @@ class MultiAppConfig {
     globalDialogOptions: globalDialogOptions,
     generalParams: generalParams ?? MultiPlatformParams.defaultParams(),
     macosParams: macosParams ?? MacosPlatformParams.defaultParams(),
+    windowsParams: windowsParams ?? WindowsPlatformParams.defaultParams(),
     observers: observers ?? const [],
     logParams: fileLogParams,
   );
@@ -120,6 +128,7 @@ class MultiAppConfig {
   factory MultiAppConfig._defaultConfig() => MultiAppConfig._(
     generalParams: MultiPlatformParams.defaultParams(),
     macosParams: MacosPlatformParams.defaultParams(),
+    windowsParams: WindowsPlatformParams.defaultParams(),
   );
 }
 
@@ -187,6 +196,19 @@ class MacosPlatformParams {
   const MacosPlatformParams({this.saveLastWindowToReopen = true, this.onTaskbarTap, this.onTerminate});
 
   factory MacosPlatformParams.defaultParams() => MacosPlatformParams(saveLastWindowToReopen: true, onTaskbarTap: null);
+}
+
+/// Windows-specific parameters for `MultiAppConfig.windowsParams`.
+class WindowsPlatformParams {
+  /// When true, each top-level window gets its own taskbar button.
+  ///
+  /// Default is false: windows stay grouped under one application button.
+  /// The jump list still uses the shared application id.
+  final bool separateTaskbarButtons;
+
+  const WindowsPlatformParams({this.separateTaskbarButtons = false});
+
+  factory WindowsPlatformParams.defaultParams() => const WindowsPlatformParams();
 }
 
 /// How closing the main window affects other open windows.

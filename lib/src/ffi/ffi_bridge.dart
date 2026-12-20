@@ -120,6 +120,7 @@ abstract class FfiBridge implements Finalizable {
   late final _setTerminateN = _lib!.lookupFunction<_VBoolN, _VBoolD>('mvd_set_terminate_after_last');
   late final _replyTerminateN = _lib!.lookupFunction<_VBoolN, _VBoolD>('mvd_reply_terminate');
   late final _setHasTaskbarCbN = _lib!.lookupFunction<_VBoolN, _VBoolD>('mvd_set_has_taskbar_callback');
+  late final _setSeparateTaskbarN = _lib!.lookupFunction<_VBoolN, _VBoolD>('mvd_set_separate_taskbar_buttons');
   late final _isHideAppN = _lib!.lookupFunction<_I0N, _I0D>('mvd_is_hide_app_from_taskbar');
   late final _setProgressN = _lib!.lookupFunction<_ProgN, _ProgD>('mvd_set_progress_bar');
   late final _menuClearN = _lib!.lookupFunction<_V0N, _V0D>('mvd_taskbar_menu_clear');
@@ -737,6 +738,11 @@ abstract class FfiBridge implements Finalizable {
   void setHasTaskbarCallback(bool hasCallback) {
     if (!_supported) return;
     _setHasTaskbarCbN(hasCallback ? 1 : 0);
+  }
+
+  void setSeparateTaskbarButtons(bool separate) {
+    if (!_supported) return;
+    _setSeparateTaskbarN(separate ? 1 : 0);
   }
 
   void setInitWindowParamsBeforeShow(int viewId, MultiAppConfig config) {

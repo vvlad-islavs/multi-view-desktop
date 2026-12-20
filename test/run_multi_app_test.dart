@@ -50,6 +50,13 @@ void main() {
       expect(params.saveLastWindowToReopen, isTrue);
       expect(params.onTerminate, isNull);
     });
+
+    test('WindowsPlatformParams defaults to grouped taskbar buttons', () {
+      final params = WindowsPlatformParams.defaultParams();
+
+      expect(params.separateTaskbarButtons, isFalse);
+      expect(MultiAppConfig().windowsParams.separateTaskbarButtons, isFalse);
+    });
   });
 
   group('CloseMode', () {

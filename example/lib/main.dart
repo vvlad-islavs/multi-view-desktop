@@ -79,6 +79,7 @@ Future<void> main() async {
           ),
         ],
       ),
+      windowsParams: const WindowsPlatformParams(),
       macosParams: MacosPlatformParams(
         // Defaults match example dock behavior; cascade-exit E2E overrides via
         // MVD_E2E_CLOSE_APP_AFTER_LAST / MVD_E2E_SAVE_LAST_WINDOW.
