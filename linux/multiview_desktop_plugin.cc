@@ -299,7 +299,20 @@ static gboolean on_delete(GtkWidget* widget, GdkEvent*, gpointer data) {
 }
 
 static gboolean on_focus_in(GtkWidget*, GdkEvent*, gpointer data) {
-  emit_event("focus", pointer_to_view_id(data));
+  const int64_t view_id = pointer_to_view_id(data);
+  // A blocked parent can still take focus. Hand it back to the modal dialog
+  // after GTK finishes this focus change.
+  const int64_t modal_target = MvdLinuxWindow::GetActiveModalFocusTarget(view_id);
+  if (modal_target >= 0 && modal_target != view_id) {
+    g_idle_add(
+        [](gpointer target) -> gboolean {
+          MvdLinuxWindow::FocusModalTarget(
+              static_cast<int64_t>(GPOINTER_TO_SIZE(target)) - 1);
+          return G_SOURCE_REMOVE;
+        },
+        GSIZE_TO_POINTER(static_cast<gsize>(modal_target) + 1));
+  }
+  emit_event("focus", view_id);
   return FALSE;
 }
 
