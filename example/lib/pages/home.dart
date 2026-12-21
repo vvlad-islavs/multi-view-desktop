@@ -96,6 +96,7 @@ class _HomePageState extends State<HomePage> with WindowListener {
 
   static const _popupDurationsMs = <int>[100, 150, 300, 500, 1000, 2000];
 
+  bool _popupTakesFocus = false;
   String _popupCurveName = 'easeOutCubic';
   int _popupDurationMs = 150;
 
@@ -501,6 +502,27 @@ class _HomePageState extends State<HomePage> with WindowListener {
                       children: [
                         Expanded(
                           child: InputDecorator(
+                            decoration: const InputDecoration(labelText: 'Popup focus', isDense: true),
+                            child: DropdownButtonHideUnderline(
+                              child: DropdownButton<bool>(
+                                isDense: true,
+                                isExpanded: true,
+                                value: _popupTakesFocus,
+                                items: [
+                                  for (final boolean in [true, false])
+                                    DropdownMenuItem(value: boolean, child: Text(boolean.toString())),
+                                ],
+                                onChanged: (value) {
+                                  if (value == null) return;
+                                  setState(() => _popupTakesFocus = value);
+                                  _popupController.takesFocus(value);
+                                },
+                              ),
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: InputDecorator(
                             decoration: const InputDecoration(labelText: 'Popup curve', isDense: true),
                             child: DropdownButtonHideUnderline(
                               child: DropdownButton<String>(
@@ -639,9 +661,9 @@ class _HomePageState extends State<HomePage> with WindowListener {
                 _tile(
                   'closeWindow',
                   subtitle: 'Close this window',
-                  onTap: () => MultiViewDesktop.of(
-                    context,
-                  ).closeWindow(animation: AnimationSettings(duration: Duration(seconds: 1), fps: 60)),
+                  onTap: () =>
+                      MultiViewDesktop.of(context)
+                          .closeWindow(animation: AnimationSettings(duration: Duration(seconds: 1), fps: 60)),
                 ),
                 if (!windowInfo.isModal || Platform.isWindows)
                   _tile('center', onTap: () => MultiViewDesktop.of(context).center()),

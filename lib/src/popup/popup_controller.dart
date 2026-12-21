@@ -43,6 +43,10 @@ class PopupController extends ChangeNotifier {
   bool _ignoreMouseEvents = false;
   bool _ignoreMouseMoveEvents = false;
   bool _parentScrolling = false;
+  bool _takesFocus = false;
+  bool _windowsBlur = false;
+  bool _openTakesFocus = false;
+  bool _openWindowsBlur = false;
 
   /// Whether the popup is currently requested open.
   bool get isOpen => _isOpen;
@@ -50,9 +54,17 @@ class PopupController extends ChangeNotifier {
   /// Whether a [PopupView] is currently bound to this controller.
   bool get isAttached => _attached;
 
+  /// Whether the next [open] gives the popup keyboard focus.
+  ///
+  /// A popup already open, including one only hidden because its anchor scrolled
+  /// away, keeps the value from that [open].
+  void takesFocus(bool value) => _takesFocus = value;
+
   /// Opens the popup. No-op when already open.
   Future<void> open({AnimationSettings? animation}) async {
     if (_isOpen) return;
+    _openTakesFocus = _takesFocus;
+    _openWindowsBlur = _windowsBlur;
     _isOpen = true;
     _fadeOnNextShow = true;
     _anchorHidden = false;
@@ -126,6 +138,12 @@ class PopupController extends ChangeNotifier {
     _fadeOnNextShow = false;
     return pending;
   }
+
+  @internal
+  bool get openTakesFocus => _openTakesFocus;
+
+  @internal
+  bool get openWindowsBlur => _openWindowsBlur;
 
   @internal
   bool get hasSession => _viewId != null;
@@ -224,9 +242,12 @@ class PopupController extends ChangeNotifier {
 
 /// Native chrome for a popup. Position and size stay with [PopupView].
 class PopupViewController {
-  PopupViewController._(this._popup);
+  PopupViewController._(this._popup) : windows = PopupWindowsController._(_popup);
 
   final PopupController _popup;
+
+  /// Windows-only popup chrome. Calls on other platforms do nothing.
+  final PopupWindowsController windows;
 
   ViewManagerProxies get _proxies => globalRootState.proxies;
 
@@ -292,4 +313,16 @@ class PopupViewController {
     }
     return _proxies.input.isIgnoreMouseEvents(id);
   }
+}
+
+/// Windows-only settings for [PopupViewController].
+class PopupWindowsController {
+  PopupWindowsController._(this._popup);
+
+  final PopupController _popup;
+
+  /// Acrylic backdrop for the next [PopupController.open].
+  ///
+  /// An open popup hidden by scrolling keeps the value from that open.
+  void setBlur(bool value) => _popup._windowsBlur = value;
 }
