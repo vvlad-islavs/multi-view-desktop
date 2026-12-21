@@ -31,9 +31,16 @@ abstract final class AppEntryPointFinder {
 
   /// Walks down from `root` and returns the shallowest recognized entry widget.
   static AppShellSnapshot? findShallowestInSubtree(Element root) {
-    AppShellSnapshot? material;
-    AppShellSnapshot? cupertino;
-    AppShellSnapshot? widgets;
+    final element = findShallowestEntryElement(root);
+    final widget = element?.widget;
+    return widget == null ? null : snapshotOf(widget);
+  }
+
+  /// Walks down from `root` and returns the element of the shallowest entry widget.
+  static Element? findShallowestEntryElement(Element root) {
+    Element? material;
+    Element? cupertino;
+    Element? widgets;
     var materialDepth = 1 << 30;
     var cupertinoDepth = 1 << 30;
     var widgetsDepth = 1 << 30;
@@ -41,13 +48,13 @@ abstract final class AppEntryPointFinder {
     void visit(Element element, int depth) {
       final widget = element.widget;
       if (widget is MaterialApp && depth < materialDepth) {
-        material = AppShellSnapshot.fromMaterialApp(widget);
+        material = element;
         materialDepth = depth;
       } else if (widget is CupertinoApp && depth < cupertinoDepth) {
-        cupertino = AppShellSnapshot.fromCupertinoApp(widget);
+        cupertino = element;
         cupertinoDepth = depth;
       } else if (widget is WidgetsApp && depth < widgetsDepth) {
-        widgets = AppShellSnapshot.fromWidgetsApp(widget);
+        widgets = element;
         widgetsDepth = depth;
       }
       element.visitChildren((Element child) => visit(child, depth + 1));
@@ -55,6 +62,16 @@ abstract final class AppEntryPointFinder {
 
     root.visitChildren((Element child) => visit(child, 0));
     return material ?? cupertino ?? widgets;
+  }
+
+  /// Copies app-wide fields from a recognized entry widget.
+  static AppShellSnapshot? snapshotOf(Widget widget) {
+    return switch (widget) {
+      MaterialApp app => AppShellSnapshot.fromMaterialApp(app),
+      CupertinoApp app => AppShellSnapshot.fromCupertinoApp(app),
+      WidgetsApp app => AppShellSnapshot.fromWidgetsApp(app),
+      _ => null,
+    };
   }
 }
 
@@ -71,6 +88,8 @@ class MainAppShellCapture extends StatefulWidget {
 
 class _MainAppShellCaptureState extends State<MainAppShellCapture> {
   bool _captureLoopScheduled = false;
+  Element? _entryElement;
+  Widget? _capturedWidget;
 
   @override
   void initState() {
@@ -103,8 +122,14 @@ class _MainAppShellCaptureState extends State<MainAppShellCapture> {
   }
 
   void _captureFromSubtree() {
-    final snapshot = AppEntryPointFinder.findShallowestInSubtree(context as Element);
-    widget.registry.replace(snapshot);
+    var entry = _entryElement;
+    if (entry == null || !entry.mounted) {
+      entry = _entryElement = AppEntryPointFinder.findShallowestEntryElement(context as Element);
+    }
+    final entryWidget = entry?.widget;
+    if (entryWidget != null && identical(entryWidget, _capturedWidget)) return;
+    _capturedWidget = entryWidget;
+    widget.registry.replace(entryWidget == null ? null : AppEntryPointFinder.snapshotOf(entryWidget));
   }
 
   void _captureFromUpstream(BuildContext context) {
