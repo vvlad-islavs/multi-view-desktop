@@ -1065,7 +1065,7 @@ class _PopupDemoBody extends StatefulWidget {
 class _PopupDemoBodyState extends State<_PopupDemoBody> {
   double _opacity = 1;
   bool _hasShadow = true;
-  bool _windowsBlur = false;
+  double _blurStrength = 0;
   Color? _background;
   bool _ignoreMouse = false;
 
@@ -1081,9 +1081,9 @@ class _PopupDemoBodyState extends State<_PopupDemoBody> {
     _view.setHasShadow(value);
   }
 
-  void _setWindowsBlur(bool value) {
-    setState(() => _windowsBlur = value);
-    _view.windows.setBlur(value);
+  void _setBlurStrength(double value) {
+    setState(() => _blurStrength = value);
+    _view.windows.setBlur(strength: value);
   }
 
   void _setBackground(Color? color) {
@@ -1107,6 +1107,7 @@ class _PopupDemoBodyState extends State<_PopupDemoBody> {
       width: 320,
       child: Material(
         elevation: 8,
+        color: _blurStrength > 0 ? Color.fromARGB(40 + (_blurStrength * 80).round(), 255, 255, 255) : null,
         borderRadius: BorderRadius.circular(8),
         child: Padding(
           padding: const EdgeInsets.all(12),
@@ -1132,14 +1133,18 @@ class _PopupDemoBodyState extends State<_PopupDemoBody> {
                 value: _hasShadow,
                 onChanged: _setShadow,
               ),
-              if (Platform.isWindows)
-                SwitchListTile(
-                  dense: true,
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Blur'),
-                  value: _windowsBlur,
-                  onChanged: _setWindowsBlur,
+              if (Platform.isWindows) ...[
+                Text(
+                  'Blur strength ${_blurStrength.toStringAsFixed(2)}',
+                  style: theme.textTheme.labelMedium,
                 ),
+                Slider(
+                  value: _blurStrength,
+                  min: 0,
+                  max: 1,
+                  onChanged: _setBlurStrength,
+                ),
+              ],
               if (!Platform.isMacOS && !Platform.isLinux) ...[
                 Text('Background', style: theme.textTheme.labelMedium),
                 const SizedBox(height: 4),

@@ -1073,6 +1073,7 @@ int64_t MultiViewDesktop::CreatePopupWindow(const flutter::EncodableMap &args) {
     const int client_height = static_cast<int>(height * scale);
     const bool takes_focus = BoolFromMap(args, "takesFocus", false);
     const bool blur = BoolFromMap(args, "windowsBlur", false);
+    const double blur_strength = DoubleFromMap(args, "windowsBlurStrength", 1);
 
     HWND parent_hwnd = parent->native_window;
     HWND host_hwnd =
@@ -1104,7 +1105,8 @@ int64_t MultiViewDesktop::CreatePopupWindow(const flutter::EncodableMap &args) {
         window->pixel_ratio_ = scale;
         window->is_popup_ = true;
         window->popup_takes_focus_ = takes_focus;
-        window->popup_blur_ = blur;
+        window->popup_blur_strength_ = blur_strength < 0 ? 0 : (blur_strength > 1 ? 1 : blur_strength);
+        window->popup_blur_ = blur && window->popup_blur_strength_ > 0;
     }
 
     if (window) {
@@ -1480,6 +1482,15 @@ void MultiViewDesktop::ApplyWindowComposition() {
             (pSetWindowCompositionAttribute) GetProcAddress(
                     hModule, "SetWindowCompositionAttribute");
     if (SetWindowCompositionAttribute) {
+        if (is_popup_ && popup_blur_) {
+            const int alpha = static_cast<int>(popup_blur_strength_ * 220.0);
+            const int tint = ((alpha < 1 ? 1 : alpha) << 24) | 0x00FFFFFF;
+            ACCENTPOLICY acrylic = {ACCENT_ENABLE_ACRYLICBLURBEHIND, 0, tint, 0};
+            WINCOMPATTRDATA blur_data = {19, &acrylic, sizeof(acrylic)};
+            SetWindowCompositionAttribute(hWnd, &blur_data);
+            FreeLibrary(hModule);
+            return;
+        }
         int32_t accent_state = ACCENT_DISABLED;
         int32_t accent_color = 0;
         if (use_accent) {
@@ -1825,6 +1836,20 @@ void MultiViewDesktop::SetHasShadow(const flutter::EncodableMap &args) {
 
 double MultiViewDesktop::GetOpacity() {
     return opacity_;
+}
+
+void MultiViewDesktop::SetPopupBlur(bool enabled, double strength) {
+    if (!is_popup_) {
+        return;
+    }
+    if (strength < 0) {
+        strength = 0;
+    } else if (strength > 1) {
+        strength = 1;
+    }
+    popup_blur_strength_ = strength;
+    popup_blur_ = enabled && strength > 0;
+    ApplyPopupShadowAndColor();
 }
 
 void MultiViewDesktop::SetOpacity(const flutter::EncodableMap &args) {

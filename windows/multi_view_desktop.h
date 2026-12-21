@@ -121,6 +121,7 @@ class MultiViewDesktop {
   bool is_popup_ = false;
   bool popup_takes_focus_ = false;
   bool popup_blur_ = false;
+  double popup_blur_strength_ = 1;
   int64_t modal_owner_view_id_ = -1;
   std::string title_bar_style_ = "normal";
   bool window_button_visibility_ = true;
@@ -188,6 +189,7 @@ class MultiViewDesktop {
   void SetProgressBar(double progress);
   double GetOpacity();
   void SetOpacity(const flutter::EncodableMap& args);
+  void SetPopupBlur(bool enabled, double strength);
   void SetBrightness(const flutter::EncodableMap& args);
   void SetIgnoreMouseEvents(const flutter::EncodableMap& args);
   flutter::EncodableMap IsIgnoreMouseEvents();

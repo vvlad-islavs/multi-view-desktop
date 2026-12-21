@@ -262,7 +262,7 @@ class _PopupViewState extends State<PopupView> {
         size: const Size(1, 1),
         animation: animation,
         takesFocus: _controller.openTakesFocus,
-        windowsBlur: _controller.openWindowsBlur,
+        windowsBlur: _controller.windowsBlur,
       );
       if (!mounted || !_controller.isOpen) {
         globalRootState.manager.destroyPopup(viewId);

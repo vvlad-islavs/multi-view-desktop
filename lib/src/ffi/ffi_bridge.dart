@@ -52,6 +52,8 @@ typedef _CreateDlgN = Int64 Function(Int64, Int64, Double, Double, Int32, Int32,
 typedef _CreateDlgD = int Function(int, int, double, double, int, int, int, double, double);
 typedef _CreatePopN = Int64 Function(Int64, Int64, Double, Double, Int32, Int32);
 typedef _CreatePopD = int Function(int, int, double, double, int, int);
+typedef _VbdN = Void Function(Int64, Int32, Double);
+typedef _VbdD = void Function(int, int, double);
 typedef _DispN = Void Function(Double, Double, Double, Double);
 typedef _DispD = void Function(double, double, double, double);
 typedef _ProgN = Void Function(Double);
@@ -160,6 +162,7 @@ abstract class FfiBridge implements Finalizable {
   late final _isPreventN = _lib!.lookupFunction<_I1N, _I1D>('mvd_is_prevent_close');
   late final _setBrightnessN = _lib!.lookupFunction<_V1N, _V1D>('mvd_set_brightness');
   late final _setOpacityN = _lib!.lookupFunction<_VdN, _VdD>('mvd_set_opacity');
+  late final _setPopupBlurN = _lib!.lookupFunction<_VbdN, _VbdD>('mvd_set_popup_blur');
   late final _getOpacityN = _lib!.lookupFunction<_D1N, _D1D>('mvd_get_opacity');
   late final _hasShadowN = _lib!.lookupFunction<_I1N, _I1D>('mvd_has_shadow');
   late final _setHasShadowN = _lib!.lookupFunction<_VbN, _VbD>('mvd_set_has_shadow');
@@ -380,6 +383,11 @@ abstract class FfiBridge implements Finalizable {
       takesFocus ? 1 : 0,
       windowsBlur ? 1 : 0,
     );
+  }
+
+  void setPopupBlur(int viewId, {required bool enabled, required double strength}) {
+    if (!_supported || !Platform.isWindows) return;
+    _setPopupBlurN(viewId, enabled ? 1 : 0, strength);
   }
 
   void completeModalDialogCreate(int viewId) {
@@ -901,6 +909,11 @@ class RecordingFfiBridge extends FfiBridge {
     final id = _nextCreateId();
     _rec('createPopup:$id:parent=$parentId:focus=$takesFocus:blur=$windowsBlur');
     return id;
+  }
+
+  @override
+  void setPopupBlur(int viewId, {required bool enabled, required double strength}) {
+    _rec('setPopupBlur:$viewId:enabled=$enabled:strength=$strength');
   }
 
   @override

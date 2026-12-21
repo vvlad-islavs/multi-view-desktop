@@ -45,8 +45,8 @@ class PopupController extends ChangeNotifier {
   bool _parentScrolling = false;
   bool _takesFocus = false;
   bool _windowsBlur = false;
+  double _windowsBlurStrength = 0;
   bool _openTakesFocus = false;
-  bool _openWindowsBlur = false;
 
   /// Whether the popup is currently requested open.
   bool get isOpen => _isOpen;
@@ -64,7 +64,6 @@ class PopupController extends ChangeNotifier {
   Future<void> open({AnimationSettings? animation}) async {
     if (_isOpen) return;
     _openTakesFocus = _takesFocus;
-    _openWindowsBlur = _windowsBlur;
     _isOpen = true;
     _fadeOnNextShow = true;
     _anchorHidden = false;
@@ -143,7 +142,10 @@ class PopupController extends ChangeNotifier {
   bool get openTakesFocus => _openTakesFocus;
 
   @internal
-  bool get openWindowsBlur => _openWindowsBlur;
+  bool get windowsBlur => _windowsBlur;
+
+  @internal
+  double get windowsBlurStrength => _windowsBlurStrength;
 
   @internal
   bool get hasSession => _viewId != null;
@@ -192,6 +194,9 @@ class PopupController extends ChangeNotifier {
     _contentSize = const Size(1, 1);
     _nativeShown = false;
     _anchorHidden = false;
+    if (Platform.isWindows) {
+      viewController.windows.setBlur(strength: _windowsBlurStrength);
+    }
   }
 
   @internal
@@ -321,8 +326,20 @@ class PopupWindowsController {
 
   final PopupController _popup;
 
-  /// Acrylic backdrop for the next [PopupController.open].
+  /// Windows acrylic backdrop. [strength] is from 0 to 1.
   ///
-  /// An open popup hidden by scrolling keeps the value from that open.
-  void setBlur(bool value) => _popup._windowsBlur = value;
+  /// Applies immediately, including to a popup that is already open.
+  /// 0 turns the backdrop off.
+  void setBlur({double strength = 0}) {
+    final amount = strength.clamp(0.0, 1.0).toDouble();
+    _popup._windowsBlur = amount > 0;
+    _popup._windowsBlurStrength = amount;
+    final id = _popup._viewId;
+    if (id == null || !Platform.isWindows) return;
+    globalRootState.proxies.appearance.setPopupBlur(
+      id,
+      enabled: amount > 0,
+      strength: amount,
+    );
+  }
 }

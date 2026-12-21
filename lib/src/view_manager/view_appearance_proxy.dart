@@ -71,6 +71,14 @@ class ViewAppearanceProxy extends ViewNativeProxy {
     call(viewId, () => ffi.setOpacity(viewId, opacity), dialogSupports: true);
   }
 
+  void setPopupBlur(int viewId, {required bool enabled, required double strength}) {
+    call(
+      viewId,
+      () => ffi.setPopupBlur(viewId, enabled: enabled, strength: strength),
+      dialogSupports: true,
+    );
+  }
+
   double getOpacity(int viewId) =>
       call(viewId, () => ffi.getOpacity(viewId), dialogSupports: true) ?? 1;
 

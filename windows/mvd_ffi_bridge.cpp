@@ -543,6 +543,9 @@ FLUTTER_PLUGIN_EXPORT void mvd_set_brightness(int64_t id) {
   if (auto* window = Win(id))
     window->SetBrightness(M("brightness", EV(std::string(g_str_buf))));
 }
+extern "C" __declspec(dllexport) void mvd_set_popup_blur(int64_t id, int32_t enabled, double strength) {
+  if (auto* window = Win(id)) window->SetPopupBlur(enabled != 0, strength);
+}
 FLUTTER_PLUGIN_EXPORT void mvd_set_opacity(int64_t id, double o) {
   if (auto* window = Win(id)) window->SetOpacity(M("opacity", EV(o)));
 }
