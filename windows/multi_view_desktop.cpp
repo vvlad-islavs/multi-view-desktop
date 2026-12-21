@@ -184,7 +184,7 @@ namespace {
 
     // Match macOS popup chrome: no caption/border, no Win11 mica slab,
     // DWM drop shadow + rounded corners. Do not call this during fade.
-    void ApplyPopupDwmChrome(HWND hwnd) {
+    void ApplyPopupDwmChrome(HWND hwnd, bool blur) {
         if (!hwnd) {
             return;
         }
@@ -205,7 +205,7 @@ namespace {
         DwmSetWindowAttribute(hwnd, DWMWA_BORDER_COLOR, &no_border,
                               sizeof(no_border));
 
-        const DWORD backdrop = DWMSBT_NONE;
+        const DWORD backdrop = blur ? DWMSBT_TRANSIENTWINDOW : DWMSBT_NONE;
         DwmSetWindowAttribute(hwnd, DWMWA_SYSTEMBACKDROP_TYPE, &backdrop,
                               sizeof(backdrop));
 
@@ -348,17 +348,22 @@ namespace multi_view_desktop {
 
     HWND MultiViewDesktop::CreatePopupHostWindow(int client_width,
                                                  int client_height,
-                                                 HWND owner_hwnd) {
+                                                 HWND owner_hwnd,
+                                                 bool takes_focus,
+                                                 bool blur) {
         RegisterMultiViewPopupWindowClass();
         const DWORD style = WS_POPUP | WS_CLIPCHILDREN;
         // No WS_EX_LAYERED here: it blocks DWM shadow until opacity fade needs it.
-        const DWORD ex_style = WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE;
+        DWORD ex_style = WS_EX_TOOLWINDOW;
+        if (!takes_focus) {
+            ex_style |= WS_EX_NOACTIVATE;
+        }
         HWND hwnd = CreateWindowEx(
                 ex_style, kMultiViewPopupWindowClassName, L"", style, 0, 0,
                 client_width, client_height, owner_hwnd, nullptr,
                 GetModuleHandle(nullptr), nullptr);
         if (hwnd) {
-            ApplyPopupDwmChrome(hwnd);
+            ApplyPopupDwmChrome(hwnd, blur);
         }
         return hwnd;
     }
@@ -1056,10 +1061,12 @@ int64_t MultiViewDesktop::CreatePopupWindow(const flutter::EncodableMap &args) {
             parent->pixel_ratio_ > 0 ? parent->pixel_ratio_ : DefaultMonitorScaleFactor();
     const int client_width = static_cast<int>(width * scale);
     const int client_height = static_cast<int>(height * scale);
+    const bool takes_focus = BoolFromMap(args, "takesFocus", false);
+    const bool blur = BoolFromMap(args, "windowsBlur", false);
 
     HWND parent_hwnd = parent->native_window;
     HWND host_hwnd =
-            CreatePopupHostWindow(client_width, client_height, parent_hwnd);
+            CreatePopupHostWindow(client_width, client_height, parent_hwnd, takes_focus, blur);
     if (!host_hwnd) {
         return -1;
     }
@@ -1086,6 +1093,8 @@ int64_t MultiViewDesktop::CreatePopupWindow(const flutter::EncodableMap &args) {
     if (window) {
         window->pixel_ratio_ = scale;
         window->is_popup_ = true;
+        window->popup_takes_focus_ = takes_focus;
+        window->popup_blur_ = blur;
         window->is_pre_confirm_ = true;
         window->is_confirm_close_ = true;
         window->SetAsFrameless();
@@ -1234,7 +1243,12 @@ void MultiViewDesktop::Show() {
     }
 
     if (is_popup_) {
-        ShowWindow(hWnd, SW_SHOWNOACTIVATE);
+        if (popup_takes_focus_) {
+            ShowWindow(hWnd, SW_SHOWNORMAL);
+            SetForegroundWindow(hWnd);
+        } else {
+            ShowWindow(hWnd, SW_SHOWNOACTIVATE);
+        }
         return;
     }
 

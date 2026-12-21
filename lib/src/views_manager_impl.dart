@@ -237,7 +237,13 @@ class _ViewsManagerImpl implements ViewsManager {
   }
 
   @override
-  Future<int> createPopup({required int parentRealId, required Size size, AnimationSettings? animation}) async {
+  Future<int> createPopup({
+    required int parentRealId,
+    required Size size,
+    AnimationSettings? animation,
+    bool takesFocus = false,
+    bool windowsBlur = false,
+  }) async {
     if (!_registry.windows.containsKey(parentRealId) && !_registry.dialogs.containsKey(parentRealId)) {
       MvdLog.instance.error('create', 'createPopup: parent is not registered', {'parentRealId': parentRealId});
       throw ArgumentError.value(parentRealId, 'Parent error', 'Parent window is not registered');
@@ -252,6 +258,8 @@ class _ViewsManagerImpl implements ViewsManager {
       parentId: parentRealId,
       size: size,
       animation: animation,
+      takesFocus: takesFocus,
+      windowsBlur: windowsBlur,
       onCreated: (viewId) {
         _updateHotRestartShiftBySecondary(viewId);
         _registry.popups[viewId] = ViewPopupEntry(parentId: parentRealId);

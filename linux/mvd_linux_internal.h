@@ -61,7 +61,8 @@ int64_t mvd_linux_queue_create_dialog(int64_t token,
 int64_t mvd_linux_queue_create_popup(int64_t token,
                                      int64_t parent_id,
                                      int width,
-                                     int height);
+                                     int height,
+                                     int takes_focus);
 
 void mvd_linux_set_anchor_view_id(int64_t view_id);
 

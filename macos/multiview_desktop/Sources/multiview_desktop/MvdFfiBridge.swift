@@ -160,12 +160,17 @@ public func mvdCompleteModalDialog(_ viewId: Int64) {
 }
 
 @_cdecl("mvd_create_popup")
-public func mvdCreatePopup(_ token: Int64, _ parentId: Int64, _ w: Double, _ h: Double) -> Int64 {
+public func mvdCreatePopup(
+    _ token: Int64, _ parentId: Int64, _ w: Double, _ h: Double,
+    _ takesFocus: Int32, _ windowsBlur: Int32
+) -> Int64 {
     return impl().createPopupWindow(args: [
         "token": Int(token),
         "parentId": parentId,
         "width": w,
         "height": h,
+        "takesFocus": takesFocus != 0,
+        "windowsBlur": windowsBlur != 0,
     ], result: noop)
 }
 

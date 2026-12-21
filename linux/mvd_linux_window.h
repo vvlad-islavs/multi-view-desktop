@@ -46,6 +46,7 @@ class MvdLinuxWindow {
   bool is_dialog = false;
   bool is_modal = false;
   bool is_popup = false;
+  bool popup_takes_focus = false;
   int64_t dialog_parent_view_id = -1;
   int64_t modal_owner_view_id = -1;
   bool clamping_position = false;

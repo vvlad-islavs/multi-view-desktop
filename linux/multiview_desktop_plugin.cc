@@ -523,6 +523,7 @@ struct PopupCreateParams {
   int64_t parent_id = 0;
   int width = 240;
   int height = 320;
+  bool takes_focus = false;
 };
 
 static int64_t create_popup_window_impl(const PopupCreateParams& params) {
@@ -561,8 +562,8 @@ static int64_t create_popup_window_impl(const PopupCreateParams& params) {
   gtk_window_set_transient_for(window, parent_wm->window);
   gtk_window_set_modal(window, FALSE);
   gtk_window_set_resizable(window, FALSE);
-  gtk_window_set_focus_on_map(window, FALSE);
-  gtk_window_set_accept_focus(window, FALSE);
+  gtk_window_set_focus_on_map(window, params.takes_focus ? TRUE : FALSE);
+  gtk_window_set_accept_focus(window, params.takes_focus ? TRUE : FALSE);
   gtk_window_set_position(window, GTK_WIN_POS_NONE);
 
   MvdLinuxWindow::WaitUntilSafeToCreateView();
@@ -580,6 +581,7 @@ static int64_t create_popup_window_impl(const PopupCreateParams& params) {
   auto wm = MvdLinuxWindow::Find(view_id);
   if (wm) {
     wm->is_popup = true;
+    wm->popup_takes_focus = params.takes_focus;
     wm->is_pre_confirm = true;
     wm->is_confirm_close = true;
     wm->SetSkipTaskbar(true);
@@ -868,7 +870,8 @@ static void method_cb(FlMethodChannel*, FlMethodCall* method_call, gpointer) {
       const int64_t view_id = mvd_linux_queue_create_popup(
           int64_from_map(args, "token"), parent_id,
           static_cast<int>(double_from_map(args, "width", 240)),
-          static_cast<int>(double_from_map(args, "height", 320)));
+          static_cast<int>(double_from_map(args, "height", 320)),
+          bool_from_map(args, "takesFocus", false) ? 1 : 0);
       response = ok_int(view_id);
     }
   } else if (g_strcmp0(method, "setTerminateAfterLastWindowClosed") == 0) {
@@ -992,7 +995,8 @@ int64_t mvd_linux_queue_create_dialog(int64_t token,
 int64_t mvd_linux_queue_create_popup(int64_t token,
                                      int64_t parent_id,
                                      int width,
-                                     int height) {
+                                     int height,
+                                     int takes_focus) {
   if (MvdLinuxWindow::Find(parent_id) == nullptr) {
     return -1;
   }
@@ -1001,6 +1005,7 @@ int64_t mvd_linux_queue_create_popup(int64_t token,
   params.parent_id = parent_id;
   params.width = width;
   params.height = height;
+  params.takes_focus = takes_focus != 0;
   return create_popup_window_impl(params);
 }
 

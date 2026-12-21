@@ -50,8 +50,8 @@ typedef _CreateWinN = Int64 Function(Int64, Double, Double, Int32, Int32, Double
 typedef _CreateWinD = int Function(int, double, double, int, int, double, double, int);
 typedef _CreateDlgN = Int64 Function(Int64, Int64, Double, Double, Int32, Int32, Int32, Double, Double);
 typedef _CreateDlgD = int Function(int, int, double, double, int, int, int, double, double);
-typedef _CreatePopN = Int64 Function(Int64, Int64, Double, Double);
-typedef _CreatePopD = int Function(int, int, double, double);
+typedef _CreatePopN = Int64 Function(Int64, Int64, Double, Double, Int32, Int32);
+typedef _CreatePopD = int Function(int, int, double, double, int, int);
 typedef _DispN = Void Function(Double, Double, Double, Double);
 typedef _DispD = void Function(double, double, double, double);
 typedef _ProgN = Void Function(Double);
@@ -364,9 +364,22 @@ abstract class FfiBridge implements Finalizable {
     );
   }
 
-  int createPopupWindow({required int token, required int parentId, required Size windowSize}) {
+  int createPopupWindow({
+    required int token,
+    required int parentId,
+    required Size windowSize,
+    bool takesFocus = false,
+    bool windowsBlur = false,
+  }) {
     if (!_supported) return _kNoViewId;
-    return _createPopupN(token, parentId, windowSize.width, windowSize.height);
+    return _createPopupN(
+      token,
+      parentId,
+      windowSize.width,
+      windowSize.height,
+      takesFocus ? 1 : 0,
+      windowsBlur ? 1 : 0,
+    );
   }
 
   void completeModalDialogCreate(int viewId) {
@@ -878,9 +891,15 @@ class RecordingFfiBridge extends FfiBridge {
   }
 
   @override
-  int createPopupWindow({required int token, required int parentId, required Size windowSize}) {
+  int createPopupWindow({
+    required int token,
+    required int parentId,
+    required Size windowSize,
+    bool takesFocus = false,
+    bool windowsBlur = false,
+  }) {
     final id = _nextCreateId();
-    _rec('createPopup:$id:parent=$parentId');
+    _rec('createPopup:$id:parent=$parentId:focus=$takesFocus:blur=$windowsBlur');
     return id;
   }
 

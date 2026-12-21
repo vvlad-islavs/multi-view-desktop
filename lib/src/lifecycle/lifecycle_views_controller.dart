@@ -168,7 +168,16 @@ class LifecycleViewsController {
     required Size size,
     required ViewCreatedCallback onCreated,
     AnimationSettings? animation,
-  }) => popupOwner.open(parentId: parentId, size: size, onCreated: onCreated, animation: animation);
+    bool takesFocus = false,
+    bool windowsBlur = false,
+  }) => popupOwner.open(
+    parentId: parentId,
+    size: size,
+    onCreated: onCreated,
+    animation: animation,
+    takesFocus: takesFocus,
+    windowsBlur: windowsBlur,
+  );
 
   void completeShow({required int viewId}) {
     completeShowLater(viewId);

@@ -41,6 +41,8 @@ class PopupView extends StatefulWidget {
     required this.builder,
     required this.child,
     this.positioner = const PopupPositioner(),
+    this.takesFocus = false,
+    this.windowsBlur = false,
   });
 
   /// Opens, closes, and holds the popup child for the open session.
@@ -54,6 +56,16 @@ class PopupView extends StatefulWidget {
 
   /// How the popup is placed relative to [child].
   final PopupPositioner positioner;
+
+  /// When true, showing the popup takes keyboard focus.
+  ///
+  /// Default is false: the parent window keeps focus.
+  final bool takesFocus;
+
+  /// When true, a Windows popup uses the system acrylic backdrop.
+  ///
+  /// Ignored on macOS and Linux. Default is false.
+  final bool windowsBlur;
 
   @override
   State<PopupView> createState() => _PopupViewState();
@@ -261,6 +273,8 @@ class _PopupViewState extends State<PopupView> {
         parentRealId: parentRealId,
         size: const Size(1, 1),
         animation: animation,
+        takesFocus: widget.takesFocus,
+        windowsBlur: widget.windowsBlur,
       );
       if (!mounted || !_controller.isOpen) {
         globalRootState.manager.destroyPopup(viewId);

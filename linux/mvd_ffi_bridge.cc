@@ -119,9 +119,11 @@ FLUTTER_PLUGIN_EXPORT void mvd_complete_modal_dialog(int64_t view_id) {
 }
 
 FLUTTER_PLUGIN_EXPORT int64_t mvd_create_popup(int64_t token, int64_t parent_id,
-                                            double w, double h) {
+                                            double w, double h,
+                                            int32_t takes_focus,
+                                            int32_t /*windows_blur*/) {
   return mvd_linux_queue_create_popup(token, parent_id, static_cast<int>(w),
-                               static_cast<int>(h));
+                               static_cast<int>(h), takes_focus);
 }
 
 FLUTTER_PLUGIN_EXPORT int32_t mvd_check_exist(int64_t view_id) {

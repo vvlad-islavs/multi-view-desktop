@@ -210,12 +210,16 @@ FLUTTER_PLUGIN_EXPORT void mvd_complete_modal_dialog(int64_t view_id) {
 }
 
 FLUTTER_PLUGIN_EXPORT int64_t mvd_create_popup(int64_t token, int64_t parent_id,
-                                            double w, double h) {
+                                            double w, double h,
+                                            int32_t takes_focus,
+                                            int32_t windows_blur) {
   EM args = {
       {EV("token"), EV(token)},
       {EV("parentId"), EV(parent_id)},
       {EV("width"), EV(w)},
       {EV("height"), EV(h)},
+      {EV("takesFocus"), EV(takes_focus != 0)},
+      {EV("windowsBlur"), EV(windows_blur != 0)},
   };
   return multi_view_desktop::MultiViewDesktop::Instance().CreatePopupWindow(args);
 }

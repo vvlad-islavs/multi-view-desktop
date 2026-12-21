@@ -278,6 +278,8 @@ class PopupOwner extends ViewOwnerBase {
     required Size size,
     required ViewCreatedCallback onCreated,
     AnimationSettings? animation,
+    bool takesFocus = false,
+    bool windowsBlur = false,
   }) {
     if (!host.isViewRegistered(parentId)) {
       throw ArgumentError.value(parentId, 'parentId', 'Parent view is not registered');
@@ -285,7 +287,13 @@ class PopupOwner extends ViewOwnerBase {
 
     int? newViewId;
     try {
-      newViewId = ffi.createPopupWindow(token: ViewOwnerBase.nativeCreateToken, parentId: parentId, windowSize: size);
+      newViewId = ffi.createPopupWindow(
+        token: ViewOwnerBase.nativeCreateToken,
+        parentId: parentId,
+        windowSize: size,
+        takesFocus: takesFocus,
+        windowsBlur: windowsBlur,
+      );
     } catch (e, st) {
       throw Exception(
         'Failed to create popup window, tokenId: ${ViewOwnerBase.nativeCreateToken}. Error: $e, stack: $st',

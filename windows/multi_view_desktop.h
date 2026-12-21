@@ -92,7 +92,9 @@ class MultiViewDesktop {
                                      HWND owner_hwnd);
   static HWND CreatePopupHostWindow(int client_width,
                                     int client_height,
-                                    HWND owner_hwnd);
+                                    HWND owner_hwnd,
+                                    bool takes_focus,
+                                    bool blur);
   static void CenterDialogOnOwner(HWND dialog_hwnd, HWND owner_hwnd);
   static LRESULT CALLBACK HostWndProc(HWND hwnd,
                                       UINT message,
@@ -117,6 +119,8 @@ class MultiViewDesktop {
   bool is_dialog_ = false;
   bool is_modal_ = false;
   bool is_popup_ = false;
+  bool popup_takes_focus_ = false;
+  bool popup_blur_ = false;
   int64_t modal_owner_view_id_ = -1;
   std::string title_bar_style_ = "normal";
   bool window_button_visibility_ = true;

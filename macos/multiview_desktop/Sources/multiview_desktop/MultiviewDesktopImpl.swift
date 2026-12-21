@@ -69,6 +69,8 @@ class WindowState {
     var isPreConfirm: Bool = false
     /// Borderless child popup; skips soft-close and last-window accounting.
     var isPopup: Bool = false
+    /// When true, the popup may become the key window.
+    var takesFocus: Bool = false
     /// Hide after the current fullscreen exit finishes.
     var isHideRequestActive: Bool = false
     /// Last opacity from Dart; show must not overwrite it.
@@ -77,11 +79,11 @@ class WindowState {
 
 // MARK: - MVDPopupWindow
 
-/// Borderless popup that never becomes key or main, so it cannot steal
-/// focus from the parent window.
+/// Borderless popup. Key status follows [takesFocus].
 class MVDPopupWindow: NSWindow {
-    override var canBecomeKey: Bool  { false }
-    override var canBecomeMain: Bool { false }
+    var takesFocus = false
+    override var canBecomeKey: Bool { takesFocus }
+    override var canBecomeMain: Bool { takesFocus }
 }
 
 // MARK: - MultiviewDesktopImpl
@@ -643,10 +645,10 @@ class MultiviewDesktopImpl: NSObject, NSWindowDelegate {
 
         let width = args["width"] as? CGFloat ?? 240
         let height = args["height"] as? CGFloat ?? 320
+        let takesFocus = args["takesFocus"] as? Bool ?? false
 
         let newController = FlutterViewController(engine: engine, nibName: nil, bundle: nil)
-        // Popup is never the key window; track mouse while the app is active.
-        newController.mouseTrackingMode = .inActiveApp
+        newController.mouseTrackingMode = takesFocus ? .inKeyWindow : .inActiveApp
         let viewId = newController.viewIdentifier
 
         let newWindow = MVDPopupWindow(
@@ -655,6 +657,7 @@ class MultiviewDesktopImpl: NSObject, NSWindowDelegate {
             backing: .buffered,
             defer: false
         )
+        newWindow.takesFocus = takesFocus
         newWindow.isReleasedWhenClosed = false
         newWindow.contentViewController = newController
         newWindow.setContentSize(NSSize(width: width, height: height))
@@ -676,6 +679,7 @@ class MultiviewDesktopImpl: NSObject, NSWindowDelegate {
 
         registerWindow(newWindow, viewId: viewId)
         windowStates[viewId]?.isPopup = true
+        windowStates[viewId]?.takesFocus = takesFocus
         windowStates[viewId]?.isPreConfirm = true
         windowStates[viewId]?.isConfirmClose = true
         popupParents[viewId] = parentWindow
@@ -704,7 +708,10 @@ class MultiviewDesktopImpl: NSObject, NSWindowDelegate {
             if window.parent !== parent {
                 parent.addChildWindow(window, ordered: .above)
             }
-        } else {
+        }
+        if windowStates[viewId]?.takesFocus == true {
+            window.makeKeyAndOrderFront(nil)
+        } else if popupParents[viewId] == nil {
             window.orderFront(nil)
         }
     }

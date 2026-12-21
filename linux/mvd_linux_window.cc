@@ -1083,7 +1083,9 @@ void MvdLinuxWindow::Show() {
   ApplyPendingMove();
   gtk_widget_show(GTK_WIDGET(window));
 
-  if (is_popup) {
+  if (is_popup && popup_takes_focus) {
+    gtk_window_present(window);
+  } else if (is_popup) {
     // Like Windows owner HWND / macOS addChildWindow: above the parent only.
     GtkWindow* parent = gtk_window_get_transient_for(window);
     GdkWindow* self_gdk = gtk_widget_get_window(GTK_WIDGET(window));

@@ -28,7 +28,13 @@ abstract class ViewsManager {
   });
 
   /// Creates a borderless popup owned by `parentRealId`. Returns the real view id.
-  Future<int> createPopup({required int parentRealId, required Size size, AnimationSettings? animation});
+  Future<int> createPopup({
+    required int parentRealId,
+    required Size size,
+    AnimationSettings? animation,
+    bool takesFocus = false,
+    bool windowsBlur = false,
+  });
 
   /// Shows a popup created by [createPopup].
   ///
