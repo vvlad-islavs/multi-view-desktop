@@ -1065,6 +1065,7 @@ class _PopupDemoBody extends StatefulWidget {
 class _PopupDemoBodyState extends State<_PopupDemoBody> {
   double _opacity = 1;
   bool _hasShadow = true;
+  bool _windowsBlur = false;
   Color? _background;
   bool _ignoreMouse = false;
 
@@ -1078,6 +1079,11 @@ class _PopupDemoBodyState extends State<_PopupDemoBody> {
   void _setShadow(bool value) {
     setState(() => _hasShadow = value);
     _view.setHasShadow(value);
+  }
+
+  void _setWindowsBlur(bool value) {
+    setState(() => _windowsBlur = value);
+    _view.windows.setBlur(value);
   }
 
   void _setBackground(Color? color) {
@@ -1126,6 +1132,14 @@ class _PopupDemoBodyState extends State<_PopupDemoBody> {
                 value: _hasShadow,
                 onChanged: _setShadow,
               ),
+              if (Platform.isWindows)
+                SwitchListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Blur'),
+                  value: _windowsBlur,
+                  onChanged: _setWindowsBlur,
+                ),
               if (!Platform.isMacOS && !Platform.isLinux) ...[
                 Text('Background', style: theme.textTheme.labelMedium),
                 const SizedBox(height: 4),

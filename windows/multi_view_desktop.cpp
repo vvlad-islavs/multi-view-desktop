@@ -293,6 +293,16 @@ namespace multi_view_desktop {
         if (width <= 0 || height <= 0) {
             return;
         }
+        if (window->is_popup_) {
+            RECT current{};
+            if (GetClientRect(flutter_hwnd, &current) &&
+                current.right == width && current.bottom == height) {
+                return;
+            }
+            SetWindowPos(flutter_hwnd, nullptr, 0, 0, width, height,
+                         SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOOWNERZORDER);
+            return;
+        }
         MoveWindow(flutter_hwnd, client_rect.left, client_rect.top, width, height,
                    TRUE);
         FlutterDesktopViewControllerForceRedraw(window->controller);
@@ -544,6 +554,11 @@ namespace multi_view_desktop {
 }
 
 switch (message) {
+case WM_MOUSEACTIVATE:
+    if (GetWindowLongPtr(hwnd, GWL_EXSTYLE) & WS_EX_NOACTIVATE) {
+        return MA_NOACTIVATE;
+    }
+    break;
 case WM_ERASEBKGND: {
 MultiViewDesktop *window =
         MultiViewDesktop::Instance().FindByHwnd(hwnd);
@@ -559,14 +574,9 @@ ResizeFlutterContent(window);
 return 0;
 }
 case WM_ACTIVATE:
-if (
-LOWORD(wparam)
-!= WA_INACTIVE) {
-MultiViewDesktop *window =
-        MultiViewDesktop::Instance().FindByHwnd(hwnd);
-if (window !=
-nullptr &&window
-->controller != nullptr) {
+if (LOWORD(wparam) != WA_INACTIVE) {
+MultiViewDesktop *window = MultiViewDesktop::Instance().FindByHwnd(hwnd);
+if (window != nullptr && window->controller != nullptr) {
 FlutterDesktopViewRef view =
         FlutterDesktopViewControllerGetView(window->controller);
 HWND flutter_hwnd = FlutterDesktopViewGetHWND(view);
@@ -1095,6 +1105,9 @@ int64_t MultiViewDesktop::CreatePopupWindow(const flutter::EncodableMap &args) {
         window->is_popup_ = true;
         window->popup_takes_focus_ = takes_focus;
         window->popup_blur_ = blur;
+    }
+
+    if (window) {
         window->is_pre_confirm_ = true;
         window->is_confirm_close_ = true;
         window->SetAsFrameless();
