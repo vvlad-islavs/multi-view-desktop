@@ -39,10 +39,6 @@
 namespace {
   int (*g_prev_x_error_handler)(Display*, XErrorEvent*) = nullptr;
   int g_glx_opcode = -1;
-  // GLX defines its own error codes starting at error_base.
-  // We store it so we can identify GLX extension errors (GLXBadDrawable etc.)
-  // in addition to standard X11 errors like BadAccess.
-  int g_glx_error_base = -1;
 
   static int mvd_x11_error_handler(Display* dpy, XErrorEvent* ev) {
     // Suppress ALL errors that originate from the GLX extension.
@@ -280,7 +276,6 @@ void multiview_desktop_linux_runner_install(GtkApplication* application) {
     int error_base = 0;
     if (XQueryExtension(xdisplay, "GLX",
                         &g_glx_opcode, &event_base, &error_base)) {
-      g_glx_error_base = error_base;
       MVD_LOG("runner_install  X11: GLX found  opcode=%d"
               "  event_base=%d  error_base=%d"
               "  (GLXBadContext=%d GLXBadDrawable=%d)",
@@ -290,7 +285,6 @@ void multiview_desktop_linux_runner_install(GtkApplication* application) {
       MVD_LOG("runner_install  X11: GLX extension NOT found"
               "  (X11 error suppression will not be active)");
       g_glx_opcode = -1;
-      g_glx_error_base = -1;
     }
     // XSetErrorHandler is process-wide: replace GDK's handler with ours,
     // saving the previous one so we can chain non-GLX errors to it.

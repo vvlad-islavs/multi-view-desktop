@@ -22,7 +22,6 @@ FlMethodChannel* g_screen_channel = nullptr;
 FlEventChannel* g_screen_event_channel = nullptr;
 bool g_screen_listening = false;
 gulong g_monitor_added_id = 0;
-gulong g_monitor_removed_id = 0;
 
 typedef void (*MvdScreenEventCallback)(const char* type);
 MvdScreenEventCallback g_screen_event_cb = nullptr;
@@ -339,8 +338,7 @@ void connect_monitor_signals() {
   }
   g_monitor_added_id = g_signal_connect(display, "monitor-added",
                                         G_CALLBACK(on_monitor_added), nullptr);
-  g_monitor_removed_id = g_signal_connect(
-      display, "monitor-removed", G_CALLBACK(on_monitor_removed), nullptr);
+  g_signal_connect(display, "monitor-removed", G_CALLBACK(on_monitor_removed), nullptr);
 }
 
 }  // namespace
